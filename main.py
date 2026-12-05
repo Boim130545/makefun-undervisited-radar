@@ -84,7 +84,7 @@ def solve(data):
     if recent_growth < 1.05 and platform_daily[-1] <= platform_daily[0] * 1.05:
         return []
         
-    weights_path = "weights.json"
+    weights_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weights.json")
     if os.path.exists(weights_path):
         try:
             with open(weights_path, "r") as f:
@@ -122,16 +122,21 @@ def solve(data):
         
     scored.sort(key=lambda x: (-x[0], x[1]))
     
+    picks = []
+    breakouts = []
     if scored:
         max_p = scored[0][0]
-        picks = []
         for p, g_id in scored:
             if p >= 0.35 * max_p and len(picks) < 10:
                 picks.append(g_id)
+            if p > 0.5 * max_p:
+                breakouts.append(g_id)
         if not picks:
             picks = [scored[0][1]]
-        return picks
-    return []
+        if not breakouts:
+            breakouts = [scored[0][1]]
+            
+    return {"ranked": picks, "breakouts": breakouts}
 
 def main():
     input_dir = "/input"
@@ -152,7 +157,7 @@ def main():
             input_file = in_files[0]
             
     if not input_file:
-        print(json.dumps({"ranked": []}))
+        print(json.dumps({"ranked": [], "breakouts": []}))
         return
         
     base_name = os.path.basename(input_file)
@@ -161,8 +166,7 @@ def main():
     with open(input_file, "r", encoding="utf-8") as f:
         data = json.load(f)
         
-    ans = solve(data)
-    output_obj = {"ranked": ans}
+    output_obj = solve(data)
     
     out_paths = [
         os.path.join("/output", f"{case_id}.out"),
