@@ -127,6 +127,7 @@ def solve(data):
     if scored:
         max_p = scored[0][0]
         for p, g_id in scored:
+            # Keep up to top 10 ranked picks
             if p >= 0.35 * max_p and len(picks) < 10:
                 picks.append(g_id)
             if p > 0.5 * max_p:
